@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Secret Santa · Organiser</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--em:#0c3a2c;--em2:#06211a;--gold:#c9a24c;--gold2:#f5e3a3;--berry:#a3102b;--ink:#13241d;--soft:#5e6d66;--line:#e2e6e1;--bg:#f6f4ee;--card:#fff;--ok:#1f7a4d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif}
+header{background:radial-gradient(120% 120% at 50% 0%,#145440,var(--em) 50%,var(--em2));color:#fbfaf6;padding:36px 18px 40px}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font:600 clamp(34px,6vw,50px)/1.05 'Cormorant Garamond',serif;margin:0 0 8px}
+h1 span{background:linear-gradient(100deg,#b8903a,var(--gold2) 45%,#c9a24c);-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{margin:0;color:#cfe0d6;max-width:46em}
+.steps{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:18px;font-size:15px;color:#e5efe9}
+.steps b{color:var(--gold2)}
+main{padding:24px 18px 60px}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:18px}
+h2{font:600 26px/1.2 'Cormorant Garamond',serif;margin:0 0 6px}
+.hint{color:var(--soft);margin:0 0 14px;font-size:15px}
+label{font-weight:500;font-size:15px;display:block;margin:10px 0 6px}
+input,textarea,select{font:16px Jost,sans-serif;width:100%;padding:11px 13px;border:1px solid #cfd6d0;border-radius:10px;background:#fff;color:var(--ink);min-height:46px}
+textarea{min-height:150px;resize:vertical;line-height:1.5}
+input:focus,textarea:focus,select:focus{outline:3px solid var(--gold);outline-offset:1px}
+button,.btn{font:600 15px Jost,sans-serif;border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;background:var(--em);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.gold{background:linear-gradient(100deg,#c9a24c,var(--gold2) 50%,#c9a24c);color:#2a1c00}
+button.ghost,.btn.ghost{background:transparent;color:var(--ink);border:1px solid #cfd6d0}
+button:focus-visible,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media(max-width:860px){.cols{grid-template-columns:1fr}}
+.lock{max-width:440px;margin:40px auto}
+.stat{display:flex;gap:18px;flex-wrap:wrap;margin:6px 0 14px}
+.stat div{font-size:14px;color:var(--soft)}.stat b{display:block;font:600 28px 'Cormorant Garamond',serif;color:var(--ink)}
+.bar{height:8px;background:#e9ece8;border-radius:9px;overflow:hidden;margin-bottom:16px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--ok))}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--soft);font-size:13px;padding:8px 8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.nm{font-weight:600;white-space:nowrap}
+td .em{min-height:40px;padding:8px 10px;font-size:15px}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.acts .btn,.acts button{min-height:38px;padding:7px 11px;font-size:14px}
+.gm{background:#c5221f}.ol{background:#0f6cbd}
+.tag{font-size:12px;border-radius:99px;padding:2px 8px;white-space:nowrap}
+.auto{background:#e8f4ec;color:var(--ok)}.manual{background:#fdf3dc;color:#7a5b00}.none{background:#f9e5e8;color:var(--berry)}
+tr.sent td{background:#f4faf6}
+.chk{display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap}
+.chk input{width:20px;height:20px;min-height:0}
+.warn{background:#fdf3dc;border:1px solid #f0dca6;border-radius:12px;padding:10px 14px;font-size:14px;margin-top:12px}
+.err{color:var(--berry);min-height:1.4em;margin:8px 0 0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--em2);color:#fff;padding:10px 18px;border-radius:99px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.ph code{background:#eef2ee;padding:1px 6px;border-radius:6px;font-size:14px}
+@media(max-width:700px){thead{display:none}tr{display:grid;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}td{border:0;padding:2px 0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1><span>Secret Santa</span> organiser</h1>
+    <p>Send every teammate their own gift-card link from your work Outlook in a few clicks. Nothing here shows who is gifting whom.</p>
+    <div class="steps"><span><b>1</b> Paste email addresses</span><span><b>2</b> Check the matches</span><span><b>3</b> Send each gift card</span></div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="lock" id="lock">
+    <h2>Unlock the organiser</h2>
+    <p class="hint">Enter the organiser passphrase you were given.</p>
+    <form id="lf"><label for="pass">Passphrase</label><input id="pass" type="password" autocomplete="off"><div class="row"><button class="gold" type="submit" id="lb">Unlock</button></div><p class="err" id="lerr" role="status"></p></form>
+  </section>
+
+  <div id="app" hidden>
+    <div class="cols">
+      <section>
+        <h2>1. Paste email addresses</h2>
+        <p class="hint">Paste them straight from Outlook, Gmail or Excel, in any order and separated by commas, semicolons or new lines. Each address is matched to a teammate by the name in it.</p>
+        <label for="paste">Email addresses</label>
+        <textarea id="paste" placeholder="dinesh.k@company.com; Pallavi R <pallavi.r@company.com>; …"></textarea>
+        <div class="row"><button class="gold" id="match" type="button">Match to names</button><button class="ghost" id="clear" type="button">Clear all</button></div>
+        <p class="err" id="perr" role="status"></p>
+      </section>
+      <section>
+        <h2>The email</h2>
+        <p class="hint ph">Edit as you like. <code>{name}</code>, <code>{link}</code> and <code>{code}</code> are filled in for each person.</p>
+        <label for="subj">Subject</label>
+        <input id="subj">
+        <label for="body">Message</label>
+        <textarea id="body" style="min-height:250px"></textarea>
+        <div class="row"><button class="ghost" id="reset" type="button">Restore default message</button></div>
+      </section>
+    </div>
+
+    <section>
+      <h2>2–3. Check and send</h2>
+      <div class="stat"><div><b id="sMatched">0</b>matched</div><div><b id="sSent">0</b>sent</div><div><b id="sLeft">0</b>still to send</div></div>
+      <div class="bar"><i id="pbar" style="width:0"></i></div>
+      <div class="row" style="margin:0 0 14px"><button class="gold" id="nextO" type="button">Send next in Outlook</button><button class="ghost" id="next" type="button">Send next in Gmail</button><button class="ghost" id="csv" type="button">Copy mail-merge CSV</button></div>
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th>Name</th><th>Email</th><th>Match</th><th>Send</th><th>Sent</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+      <div class="warn"><b>Tip:</b> give the team a heads-up in your team chat before sending, so nobody mistakes the email for phishing. <b>Outlook web</b> opens a ready email in your browser. <b>Outlook app</b> opens it in desktop Outlook if that's your default mail app.</div><div class="warn">Please don't unwrap anyone else's card. Their link shows their code, and unwrapping it would show their match.</div>
+    </section>
+  </div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const ORG={"iter":600000,"salt":"MSXlFogfQeE1j4+uUEL69w==","iv":"58eUWzebMDlZrZcT","ct":"PyNMTQ53oQJdbLfvrBeF6nXv4jQE7BPmX2aDT4dDbNkdR3/SGYUk30nOS7ZAqJZAj3v9HwEbKAeV26U0FN/ZKKZWcaj3aikKrE3AuH9F3VjiyBO/lzUEV+a4tEijpUxyw7XiVFaUf3F7QGM9BXW/3vljI96wMT2Px087hpPbXW0ofL1Knp5ocNB0fHzEyKTqIUHA7KIiaKKunaZIgajgkpS7wBx2O57V0g+PLENRvS/t5bbhD1D/nzEdjQKFfCcOv8hBVOh+Uc+Xr7Vrvi6EuC38O7lMdbeU6h9odNGo+ujU28OpMuxYYErgla3kYoUohHl7JsTHK3XXvPMYuteb1EgL2Sl+/NhNUjORz94IY2kBaiayHF2WJz5bwRkkdC/4XTHR4TYiRH6VbBt0VfGMKQCJWylCbDVtAXXBKQUYhbGm9V+Nld6Z1HHSITHQkqeyjA4t1/FnzYem18+aKl8WVrfKVQZBQCcumBQef1ga/V63gevI12d6LqxkniR/kL+LMRn5P7/cGXgfZ7pxidljjtAi4UdUDe4DWwUhfqaY/z/8hiZpEVFpZWAaVd0RrtL2+XpoI08UwPpvXBxKh7ili6mi/sGOuQgDQEfK1SUNeASS2h49k4qDBJHie48hEZ1WZ76Ptru4Sr58vCk116aKKxIbUYMsl6AZKzX69YOwWPXAhb1sVXetNmETVA0xuQFH/Vwda2ZejoNOPfN1Exu+NppL+UdXYvfNady2URgf6tkLbOl0hywd7NscrUl5sU5tNczb2fBjiMLf194GNorYLZQUThbEqKOEnSQnMSQ9jUrW34lyQMoSbU4/VuWArgV8L60JdkIn6dQCnKKwkd4FnDCIGJqjnxV51y2854oBwGqNx0YehJJesV/gWypMzaXw33WDcXCmZyBOXu5QlNHNsXJFX+pewZVWQw63vkpuvuR8pmys3fbKMfHJzJ0nQ0IBNLHbuQGwtSQ7ukWz+FBlSoEBRx/biJ68q8pxLeFlp87XoGZkDc6nslqmb+gC/3KRfk6pzbGRnWOMJ3dPc8nkb3wg6WcKMahdQhDlefTUBhU9Y//HTBr1fyazUb6e497NJHyRJsP1GiACqJ+o4OOdm7O/NSS8tM6ucmXHnZH8AO0MZKhmHTnykXCLTfT3Hbby8Y3Kej9JAW/wBAZozEy7/5M+THOkfxF5Tla99NjZOGOdcD2g42hIxmOf0Iq09e3YZjGZs6EVTmJh/dJkYrCc5bWFc5IbXfzC4LXOLg=="};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const unb=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const KEY='ss-org-'+ORG.salt.slice(0,8);
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)};
+const DEF_SUBJ='🎅 Santa is on! Your Secret Santa gift card is here';
+const DEF_BODY=`Hi {name},
+
+Ho ho ho! Santa is on, and you've been chosen to make a colleague's Christmas a little merrier.
+
+Your personal gift card is waiting here:
+{link}
+
+Open it, type the code shown on your card, and unwrap the name of the person you'll be gifting, along with five gift ideas picked just for them.
+
+Budget: ₹1,000
+Please keep it a secret. The surprise is half the fun!
+
+Merry Christmas,
+Alif`;
+
+let people=[],st=load();
+st.emails??={};st.sent??={};st.how??={};st.subj??=DEF_SUBJ;st.body??=DEF_BODY;
+
+$('lf').addEventListener('submit',async e=>{
+  e.preventDefault();$('lerr').textContent='Unlocking…';$('lb').disabled=true;
+  try{
+    const enc=new TextEncoder();
+    const base=await crypto.subtle.importKey('raw',enc.encode($('pass').value.trim()),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:unb(ORG.salt),iterations:ORG.iter||150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    people=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb(ORG.iv)},key,unb(ORG.ct))));
+    $('lock').hidden=true;$('app').hidden=false;$('pass').value='';init();
+  }catch(err){$('lerr').textContent=window.crypto?.subtle?"That passphrase didn't work.":'Open this page in Chrome, Edge, Safari or Firefox.'}
+  $('lb').disabled=false;
+});
+
+const linkFor=p=>new URL('./',location.href).href+'#'+p.code;
+const fill=(t,p)=>t.replaceAll('{name}',p.name).replaceAll('{link}',linkFor(p)).replaceAll('{code}',p.code);
+const gmail=p=>'https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(st.emails[p.name])+'&su='+encodeURIComponent(fill(st.subj,p))+'&body='+encodeURIComponent(fill(st.body,p));
+const outlook=p=>'https://outlook.office.com/mail/deeplink/compose?to='+encodeURIComponent(st.emails[p.name])+'&subject='+encodeURIComponent(fill(st.subj,p))+'&body='+encodeURIComponent(fill(st.body,p));
+const mailto=p=>'mailto:'+encodeURIComponent(st.emails[p.name])+'?subject='+encodeURIComponent(fill(st.subj,p))+'&body='+encodeURIComponent(fill(st.body,p));
+
+// ---- matching emails to names ----
+const letters=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z]/g,'');
+function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+const close=(a,b)=>a.length>=4&&b.length>=4&&1-lev(a,b)/Math.max(a.length,b.length)>=.74;
+function parse(text){
+  const out=[],seen=new Set();
+  for(const part of text.split(/[,;\n\r]+/)){
+    const m=part.match(/[A-Za-z0-9._%+'-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/);if(!m)continue;
+    const email=m[0].toLowerCase();if(seen.has(email))continue;seen.add(email);
+    const display=part.replace(m[0],'').replace(/[<>"()]/g,' ').trim();
+    out.push({email,display});
+  }
+  return out;
+}
+function score(e,p){
+  const nt=p.name.toLowerCase().split(/\s+/).map(letters).filter(Boolean),full=nt.join(''),first=nt[0];
+  const local=e.email.split('@')[0],lt=local.toLowerCase().split(/[._\-+0-9']+/).map(letters).filter(Boolean),L=letters(local);
+  const dt=e.display.toLowerCase().split(/[\s,._-]+/).map(letters).filter(Boolean),D=dt.join('');
+  let s=0;
+  if(D&&(D.startsWith(full)||dt[0]===first&&(nt.length===1||dt.includes(nt[1])||D.includes(full))))s=Math.max(s,100);
+  if(D&&dt.some(t=>t===first))s=Math.max(s,88);
+  if(lt.includes(full)||L===full||L.startsWith(full))s=Math.max(s,92);
+  if(lt[0]===first)s=Math.max(s,nt.length>1&&lt[1]&&lt[1][0]===nt[1][0]?91:85);
+  if(L.startsWith(first)&&first.length>=4)s=Math.max(s,70);
+  if(lt.some(t=>close(t,first))||close(L.slice(0,first.length+1),first)||dt.some(t=>close(t,first)))s=Math.max(s,65);
+  return s;
+}
+function match(list){
+  const pairs=[];for(const e of list)for(const p of people){const s=score(e,p);if(s)pairs.push([s,e,p])}
+  pairs.sort((a,b)=>b[0]-a[0]);
+  const ue=new Set(),un=new Set(Object.keys(st.emails).filter(n=>st.how[n]==='manual'));
+  const taken=new Set(Object.entries(st.emails).filter(([n])=>un.has(n)).map(([,e])=>e));
+  for(const [s,e,p] of pairs){if(ue.has(e.email)||un.has(p.name)||taken.has(e.email))continue;ue.add(e.email);un.add(p.name);st.emails[p.name]=e.email;st.how[p.name]=s>=85?'auto':'check'}
+  return list.filter(e=>!ue.has(e.email)&&!taken.has(e.email)).map(e=>e.email);
+}
+let leftovers=[];
+$('match').addEventListener('click',()=>{
+  const list=parse($('paste').value);
+  if(!list.length){$('perr').textContent='No email addresses found. Paste them in the box above.';return}
+  leftovers=match(list);save();render();
+  const n=people.filter(p=>st.emails[p.name]).length;
+  $('perr').style.color=leftovers.length?'':'var(--ok)';$('perr').textContent=`Found ${list.length} address${list.length>1?'es':''}. ${n} of ${people.length} teammates matched.`+(leftovers.length?` ${leftovers.length} couldn't be matched: pick a name for them below.`:'');
+});
+$('clear').addEventListener('click',()=>{st.emails={};st.sent={};st.how={};leftovers=[];$('paste').value='';$('perr').textContent='';save();render()});
+
+function render(){
+  const opts=e=>'<option value="">Pick an address…</option>'+[...new Set([...leftovers,e].filter(Boolean))].map(x=>`<option${x===e?' selected':''}>${esc(x)}</option>`).join('');
+  $('rows').innerHTML=people.map((p,i)=>{
+    const e=st.emails[p.name]||'',sent=!!st.sent[p.name],how=e?(st.how[p.name]==='auto'?'<span class="tag auto">Matched</span>':st.how[p.name]==='manual'?'<span class="tag manual">Set by you</span>':'<span class="tag manual">Please check</span>'):'<span class="tag none">No email yet</span>';
+    const dis=e?'':' aria-disabled="true" tabindex="-1" style="opacity:.4;pointer-events:none"';
+    return `<tr class="${sent?'sent':''}"><td class="nm">${esc(p.name)}</td>
+    <td><input class="em" data-i="${i}" value="${esc(e)}" placeholder="name@company.com" aria-label="Email for ${esc(p.name)}">${!e&&leftovers.length?`<select class="em" data-s="${i}" aria-label="Pick an unmatched address for ${esc(p.name)}" style="margin-top:6px">${opts('')}</select>`:''}</td>
+    <td>${how}</td>
+    <td><div class="acts"><a class="btn ol" data-send="${i}" href="${e?esc(outlook(p)):'#'}" target="_blank" rel="noopener"${dis}>Outlook web</a><a class="btn ghost" data-send="${i}" href="${e?esc(mailto(p)):'#'}"${dis}>Outlook app</a><a class="btn ghost" data-send="${i}" href="${e?esc(gmail(p)):'#'}" target="_blank" rel="noopener"${dis}>Gmail</a><button class="ghost" data-copy="${i}" type="button">Copy link</button></div></td>
+    <td><label class="chk"><input type="checkbox" data-sent="${i}"${sent?' checked':''}> Sent</label></td></tr>`}).join('');
+  const m=people.filter(p=>st.emails[p.name]).length,s=people.filter(p=>st.sent[p.name]).length;
+  $('sMatched').textContent=`${m}/${people.length}`;$('sSent').textContent=s;$('sLeft').textContent=people.length-s;$('pbar').style.width=(s/people.length*100)+'%';
+}
+const valid=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+$('rows').addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.i!=null){const p=people[t.dataset.i],v=t.value.trim().toLowerCase();if(v&&!valid(v)){toast("That doesn't look like an email address");return}if(v){st.emails[p.name]=v;st.how[p.name]='manual'}else{delete st.emails[p.name];delete st.how[p.name]}leftovers=leftovers.filter(x=>x!==v);save();render()}
+  if(t.dataset.s!=null&&t.value){const p=people[t.dataset.s];st.emails[p.name]=t.value;st.how[p.name]='manual';leftovers=leftovers.filter(x=>x!==t.value);save();render()}
+  if(t.dataset.sent!=null){const p=people[t.dataset.sent];st.sent[p.name]=t.checked;save();render()}
+});
+$('rows').addEventListener('click',async e=>{
+  const a=e.target.closest('[data-send]');if(a){const p=people[a.dataset.send];st.sent[p.name]=true;save();setTimeout(render,300)}
+  const c=e.target.closest('[data-copy]');if(c){try{await navigator.clipboard.writeText(linkFor(people[c.dataset.copy]));toast('Link copied')}catch(err){toast("Couldn't copy. Select the link by hand.")}}
+});
+function next(kind){
+  const p=people.find(p=>st.emails[p.name]&&!st.sent[p.name]);
+  if(!p){toast(people.every(p=>st.sent[p.name])?'Everyone has their gift card 🎉':'Add emails for the rest first');return}
+  window.open(kind==='g'?gmail(p):outlook(p),'_blank','noopener');st.sent[p.name]=true;save();render();toast('Opened email for '+p.name);
+}
+$('next').addEventListener('click',()=>next('g'));$('nextO').addEventListener('click',()=>next('o'));
+$('csv').addEventListener('click',async()=>{
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const txt='Name,Email,Link,Code\n'+people.map(p=>[p.name,st.emails[p.name]||'',linkFor(p),p.code].map(q).join(',')).join('\n');
+  try{await navigator.clipboard.writeText(txt);toast('CSV copied. Paste it into Excel or Google Sheets')}catch(err){toast("Couldn't copy")}
+});
+for(const id of ['subj','body'])$(id).addEventListener('input',()=>{st[id]=$(id).value;save();render()});
+$('reset').addEventListener('click',()=>{st.subj=DEF_SUBJ;st.body=DEF_BODY;$('subj').value=st.subj;$('body').value=st.body;save();render()});
+function init(){$('subj').value=st.subj;$('body').value=st.body;render()}
+}
+</script>
+</body>
+</html>
